@@ -4,12 +4,15 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.cache.Cache;
+import org.springframework.cache.CacheManager;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
@@ -29,6 +32,9 @@ class UserControllerTest {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private CacheManager cacheManager;
 
     private static MockHttpServletRequestBuilder registration(String username, String email,
                                                               String password, String confirm) {
@@ -108,5 +114,18 @@ class UserControllerTest {
                 .andReturn().getResponse().getContentAsString();
 
         assertFalse(body.contains("Secret123"));
+    }
+
+    @Test
+    void registeredUsersAreStoredInUsersCache() throws Exception {
+        mockMvc.perform(registration("Frank", "frank@example.com", "Secret123", "Secret123"))
+                .andExpect(status().is3xxRedirection());
+
+        Cache cache = cacheManager.getCache(CacheConfig.USERS_CACHE);
+        assertNotNull(cache);
+        User cached = cache.get("frank", User.class);
+        assertNotNull(cached);
+        assertEquals("Frank", cached.username());
+        assertEquals("frank@example.com", cached.email());
     }
 }
