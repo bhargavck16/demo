@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Registered users</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+</head>
+<body>
+<main class="card">
+    <h1>Registered users</h1>
+    <p class="success" th:if="${registered}" th:text="'Welcome, ' + ${registered} + '! Your account was created.'"></p>
+    <table th:if="${!users.isEmpty()}">
+        <thead>
+        <tr><th>Username</th><th>Email</th></tr>
+        </thead>
+        <tbody>
+        <tr th:each="user : ${users}">
+            <td th:text="${user.username}"></td>
+            <td th:text="${user.email}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="hint" th:if="${users.isEmpty()}">No users registered yet.</p>
+    <p class="hint"><a th:href="@{/register}">Register another user</a></p>
+</main>
+</body>
+</html>
